@@ -13,12 +13,19 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { MenuItem } from "../lib/getMenuStructure";
+import { OfferCtaLink } from "./OfferCtaLink";
+
+/** Översiktssidor för mappar i content/ (mappar saknar annars egen länk i menyn). */
+const DIRECTORY_HREFS: Record<string, string> = {
+  Guider: "/guider",
+};
 
 // Define which menu items to show in the menu, and their order
 const MENU_DISPLAY_WHITELIST = [
   "Startsida",
   "Truckar",
   "Trucktyper",
+  "Guider",
   "Om oss",
   // Lägg till fler som ska visas i menyn, i önskad ordning
 ];
@@ -103,9 +110,11 @@ export function Header({ menuItems }: { menuItems: MenuItem[] }) {
 
   // Prepare ordered menu items for desktop and mobile
   const menuItemMap = flattenMenuItems(menuItems);
-  const orderedMenuItems = MENU_DISPLAY_WHITELIST.map(
-    (displayName) => menuItemMap[displayName]
-  ).filter(Boolean);
+  const orderedMenuItems = MENU_DISPLAY_WHITELIST.map((displayName) => {
+    const item = menuItemMap[displayName];
+    if (!item || item.href || !DIRECTORY_HREFS[displayName]) return item;
+    return { ...item, href: DIRECTORY_HREFS[displayName] };
+  }).filter(Boolean);
 
   return (
     <nav className="bg-white h-16">
@@ -213,6 +222,7 @@ export function Header({ menuItems }: { menuItems: MenuItem[] }) {
           )}>
           {renderMenu(orderedMenuItems)}
         </ul>
+        <OfferCtaLink className="ml-2 md:ml-6 px-3 py-2 text-base md:px-5 md:text-xl" />
       </div>
     </nav>
   );

@@ -26,13 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Hämta slug (t.ex. content/om-oss.mdx => /om-oss)
     const relative = path.relative(contentDir, filePath);
     const slug = "/" + relative.replace(/\.mdx$/, "").replace(/\\/g, "/");
+    // startsida.mdx renderas på "/" (se app/[[...slug]]/page.tsx).
+    const url = slug === "/startsida" ? "/" : slug;
     // Hämta senaste ändringsdatum
     const stats = fs.statSync(filePath);
     const lastmod = stats.mtime.toISOString();
     return {
       url: `${
         process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-      }${slug}`,
+      }${url}`,
       lastModified: lastmod,
     };
   });
