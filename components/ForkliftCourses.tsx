@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTruckutbildningar } from "@/lib/getTruckutbildningar";
 import { GB, SE } from "country-flag-icons/react/3x2";
 import Link from "next/link";
+
+import { OFFER_ANCHOR } from "@/lib/offer";
 import { Button } from "./ui/button";
 
 export interface Course {
@@ -88,15 +90,6 @@ function LanguageSpan({ language }: { language: string }) {
   return <span>{language}</span>;
 }
 
-const educator = (course: Course) => {
-  switch (course.provider.toLowerCase()) {
-    case "truckutbildarna":
-      return `https://www.truckutbildarna.se/?gad_source=1&gad_campaignid=2049549506&gbraid=0AAAAACty9YSzVM7HqrKRP46RxSd4KVZAO&gclid=Cj0KCQjwu7TCBhCYARIsAM_S3NiBDCnKH2umGpbQggprBBHVIYP-wZX60QtU3tTlpeByutNhrtbmDqUaAt7XEALw_wcB#boka`;
-    default:
-      return "";
-  }
-};
-
 interface ForkliftCoursesProps {
   city?: string; // lowercase, å/ä = a, ö = o
 }
@@ -104,7 +97,18 @@ interface ForkliftCoursesProps {
 export default async function ForkliftCourses({
   city,
 }: ForkliftCoursesProps = {}) {
-  const courses: Course[] = (await getTruckutbildningar()) as Course[];
+  // Kurslistan får aldrig fälla sidan (och därmed offertformuläret) om
+  // PocketBase inte svarar eller POCKETBASE_URL saknas; visa tomläget i stället.
+  let courses: Course[] = [];
+  try {
+    courses = (await getTruckutbildningar()) as Course[];
+  } catch (err) {
+    // warn, inte error: sidan fungerar ändå (tomläget visas).
+    console.warn(
+      "[ForkliftCourses] kunde inte hämta kurser:",
+      err instanceof Error ? err.message : err
+    );
+  }
   const cityMap = groupByCityAndSort(courses);
 
   // If city prop is provided, filter to only that city (normalize for comparison)
@@ -201,13 +205,13 @@ export default async function ForkliftCourses({
                               {course.available_seats} platser kvar
                             </span>
                           </div>
+                          {/* Leder till offertformuläret på sidan i stället för direkt till utbildaren. */}
                           <Button asChild variant={"orange"}>
                             <Link
-                              href={educator(course)}
-                              target="_blank"
+                              href={`#${OFFER_ANCHOR}`}
                               style={{ border: "none" }}
                             >
-                              BOKA HÄR
+                              Begär offert
                             </Link>
                           </Button>
                         </div>
@@ -229,8 +233,9 @@ export default async function ForkliftCourses({
                 Just nu finns det inga planerade kurstillfällen.
               </p>
               <p>
-                Vill du utbilda din personal på ditt företag? Kontakta oss så
-                kan vi göra en specialanpassad utbildning för er.
+                Vill du utbilda din personal på ditt företag?{" "}
+                <Link href={`#${OFFER_ANCHOR}`}>Begär offert</Link> så skickar
+                vi förfrågan till utbildare i din region.
               </p>
             </CardContent>
           </Card>

@@ -20,6 +20,10 @@ const leagueSpartan = League_Spartan({
 
 import HeaderWrapper from "../components/HeaderWrapper";
 
+export const metadata = {
+  metadataBase: new URL("https://truckkort.se"),
+};
+
 export default function RootLayout({
   children,
 }: {
